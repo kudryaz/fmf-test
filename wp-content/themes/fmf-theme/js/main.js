@@ -53,15 +53,13 @@ document.addEventListener('DOMContentLoaded', () => {
   updateCards();
 
   const header = document.querySelector('.header');
-  const heroTitle = document.querySelector('.hero__title');
 
-  if (header && heroTitle) {
+  if (header) {
     window.addEventListener('scroll', () => {
-      const rect = heroTitle.getBoundingClientRect();
-      if (rect.bottom < 0) {
-        header.classList.add('header--hidden');
+      if (window.scrollY > 0) {
+        header.classList.add('header--scrolled');
       } else {
-        header.classList.remove('header--hidden');
+        header.classList.remove('header--scrolled');
       }
     });
   }
@@ -87,17 +85,19 @@ document.addEventListener('DOMContentLoaded', () => {
       endDoc.y = tr.top + scrollY + tr.height - bankH;
 
       animStart = startDoc.y;
-      animEnd = endDoc.y - window.innerHeight;
+      animEnd = endDoc.y - window.innerHeight + 500;
       if (animStart > animEnd) animStart = animEnd;
     }
 
     function updateBank() {
       const scrollY = window.scrollY;
-      const progress = Math.min(Math.max((scrollY - animStart) / (animEnd - animStart), 0), 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
+      const progress = Math.min(
+        Math.max((scrollY - animStart) / (animEnd - animStart), 0),
+        1
+      );
 
-      const dx = (endDoc.x - startDoc.x) * eased;
-      const dy = (endDoc.y - startDoc.y) * eased;
+      const dx = (endDoc.x - startDoc.x) * progress;
+      const dy = (endDoc.y - startDoc.y) * progress;
 
       bank.style.transform = `translateX(-50%) translate(${dx}px, ${dy}px)`;
     }

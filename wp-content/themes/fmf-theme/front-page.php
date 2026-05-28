@@ -294,7 +294,14 @@
           </div>
         </div>
       </div>
-      <img src="<?php echo FMF_THEME_URI; ?>/assets/images/main/product-right.png" alt="" class="promo-product__img">
+      <div class="promo-product__img-wrap">
+        <p class="promo-product__img-label">Инструкция и рекомендации по применению</p>
+        <div class="promo-product__img-info">
+          <span class="promo-product__img-info-item">1 ложка в день</span>
+          <span class="promo-product__img-info-item">Растворить в 200 мл воды</span>
+          <span class="promo-product__img-info-item">Принимать утром</span>
+        </div>
+      </div>
     </div>
   </div>
 </section>

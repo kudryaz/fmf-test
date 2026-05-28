@@ -31,7 +31,7 @@
           </nav>
         </div>
         <div class="header__right">
-          <a href="#order" class="btn btn--outline header__desktop-only">Оставить заявку</a>
+          <a href="#footer" class="btn btn--outline header__desktop-only">Оставить заявку</a>
           <a href="#" class="header__desktop-only header__arrow-link">
             <img src="assets/images/header/link_arrow.svg" alt="" class="header__arrow">
           </a>
@@ -40,11 +40,25 @@
           </a>
         </div>
         <button class="header__menu-btn header__mobile-only" aria-label="Меню">
-          <img src="assets/images/header/menubar.svg" alt="Меню" class="header__icon">
+          <span class="hamburger">
+            <span class="hamburger__line"></span>
+            <span class="hamburger__line"></span>
+            <span class="hamburger__line"></span>
+          </span>
         </button>
       </div>
     </div>
-  </header>
+  </div>
+  <nav class="mobile-nav">
+    <ul class="mobile-nav__list">
+      <li><a href="#product">О продукте</a></li>
+      <li><a href="#composition">Состав</a></li>
+      <li><a href="#audience">Для кого</a></li>
+      <li><a href="#price">Цена</a></li>
+      <li><a href="#faq">Вопросы</a></li>
+    </ul>
+  </nav>
+</header>
 
   <main>
     <section id="hero" class="hero">
@@ -341,7 +355,14 @@
               </div>
             </div>
           </div>
-          <img src="assets/images/main/product-right.png" alt="" class="promo-product__img">
+          <div class="promo-product__img-wrap">
+            <p class="promo-product__img-label">Инструкция и рекомендации по применению</p>
+            <div class="promo-product__img-info">
+              <span class="promo-product__img-info-item">1 ложка в день</span>
+              <span class="promo-product__img-info-item">Растворить в 200 мл воды</span>
+              <span class="promo-product__img-info-item">Принимать утром</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -434,32 +455,38 @@
                 </div>
               </div>
             </div>
-            <form class="contact__form">
+            <form class="contact__form" novalidate>
+              <input type="hidden" name="action" value="fmf_send_form">
               <div class="contact__fields-row">
                 <div class="contact__field">
                   <span class="contact__field-label">Имя</span>
-                  <input type="text" class="contact__input" placeholder="Как к вам обращаться" required>
+                  <input type="text" class="contact__input" name="name" placeholder="Как к вам обращаться" required>
+                  <span class="contact__field-error">Укажите имя</span>
                 </div>
                 <div class="contact__field">
                   <span class="contact__field-label">Телефон</span>
-                  <input type="tel" class="contact__input" placeholder="+7 (___) ___-__-__" required>
+                  <input type="tel" class="contact__input" name="phone" placeholder="+7 (___) ___-__-__" required>
+                  <span class="contact__field-error">Укажите телефон</span>
                 </div>
                 <div class="contact__field">
                   <span class="contact__field-label">Эл. почта</span>
-                  <input type="email" class="contact__input" placeholder="Ваша эл.почта" required>
+                  <input type="email" class="contact__input" name="email" placeholder="Ваша эл.почта" required>
+                  <span class="contact__field-error">Укажите email</span>
                 </div>
               </div>
               <label class="contact__checkbox">
-                <input type="checkbox" class="contact__checkbox-input" required>
+                <input type="checkbox" class="contact__checkbox-input" name="consent" value="1" required>
                 <span class="contact__checkbox-box"></span>
                 <span class="contact__checkbox-text">Я даю свое согласие на обработку персональных данных</span>
               </label>
+              <span class="contact__field-error contact__field-error--checkbox">Подтвердите согласие</span>
               <div class="contact__action">
                 <span class="contact__action-arrow">
                   <img src="assets/images/main/blue_arrow.svg" alt="">
                 </span>
                 <button type="submit" class="contact__btn">Оставить заявку</button>
               </div>
+              <div class="contact__feedback" style="display:none"></div>
             </form>
           </div>
         </div>
@@ -467,7 +494,7 @@
     </section>
   </main>
 
-  <footer class="footer">
+  <footer id="footer" class="footer">
     <div class="container footer__inner">
       <div class="footer__col footer__col--left">
         <p class="footer__copy">&copy; 2026, Оптисалт<br>Все права защищены.</p>

@@ -38,7 +38,7 @@
         </nav>
       </div>
       <div class="header__right">
-        <a href="#order" class="btn btn--outline header__desktop-only">Оставить заявку</a>
+        <a href="#footer" class="btn btn--outline header__desktop-only">Оставить заявку</a>
         <a href="#" class="header__desktop-only header__arrow-link">
           <img src="<?php echo FMF_THEME_URI; ?>/assets/images/header/link_arrow.svg" alt="" class="header__arrow">
         </a>

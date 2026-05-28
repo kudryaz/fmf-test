@@ -1,4 +1,24 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const menuBtn = document.querySelector('.header__menu-btn');
+  const mobileNav = document.querySelector('.mobile-nav');
+
+  if (menuBtn && mobileNav) {
+    menuBtn.addEventListener('click', () => {
+      const isOpen = mobileNav.classList.contains('mobile-nav--open');
+      document.body.classList.toggle('mobile-nav-open', !isOpen);
+      mobileNav.classList.toggle('mobile-nav--open');
+      menuBtn.classList.toggle('hamburger--active');
+    });
+
+    mobileNav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        document.body.classList.remove('mobile-nav-open');
+        mobileNav.classList.remove('mobile-nav--open');
+        menuBtn.classList.remove('hamburger--active');
+      });
+    });
+  }
+
   const prevBtn = document.querySelector('.audience-slider__btn--prev');
   const nextBtn = document.querySelector('.audience-slider__btn--next');
   const cards = document.querySelectorAll('.audience-slider__card');
@@ -33,15 +53,13 @@ document.addEventListener('DOMContentLoaded', () => {
   updateCards();
 
   const header = document.querySelector('.header');
-  const heroTitle = document.querySelector('.hero__title');
 
-  if (header && heroTitle) {
+  if (header) {
     window.addEventListener('scroll', () => {
-      const rect = heroTitle.getBoundingClientRect();
-      if (rect.bottom < 0) {
-        header.classList.add('header--hidden');
+      if (window.scrollY > 0) {
+        header.classList.add('header--scrolled');
       } else {
-        header.classList.remove('header--hidden');
+        header.classList.remove('header--scrolled');
       }
     });
   }
@@ -50,89 +68,44 @@ document.addEventListener('DOMContentLoaded', () => {
   const banksInner = document.querySelector('.banks-section__inner');
 
   if (bank && banksInner) {
-    let startTop = 0, startLeft = 0;
-    let endTop = 0, endLeft = 0;
+    let startDoc = { x: 0, y: 0 }, endDoc = { x: 0, y: 0 };
     let animStart = 0, animEnd = 0;
 
-    function isBankVisible() {
-      return bank.offsetParent !== null;
-    }
-
-    function clearBankInlineStyles() {
-      bank.style.position = '';
-      bank.style.top = '';
-      bank.style.left = '';
-      bank.style.transform = '';
-      bank.style.zIndex = '';
-    }
-
-    function calcParams() {
-      if (!isBankVisible()) {
-        clearBankInlineStyles();
-        return;
-      }
-      const bankRect = bank.getBoundingClientRect();
+    function capturePositions() {
+      const scrollY = window.scrollY;
+      const r = bank.getBoundingClientRect();
       const bankW = bank.offsetWidth;
       const bankH = bank.offsetHeight;
-      const scrollY = window.scrollY;
-      const scrollX = window.scrollX;
 
-      startTop = bankRect.top + scrollY;
-      startLeft = bankRect.left + scrollX;
+      startDoc.x = r.left + scrollY;
+      startDoc.y = r.top + scrollY;
 
-      const tRect = banksInner.getBoundingClientRect();
-      const tBottomY = tRect.top + scrollY + tRect.height;
-      const tCenterX = tRect.left + scrollX + tRect.width / 2;
+      const tr = banksInner.getBoundingClientRect();
+      endDoc.x = tr.left + scrollY + (tr.width - bankW) / 2;
+      endDoc.y = tr.top + scrollY + tr.height - bankH;
 
-      endTop = tBottomY - bankH;
-      endLeft = tCenterX - bankW / 2;
-
-      animStart = startTop;
-      animEnd = tBottomY - window.innerHeight;
-
+      animStart = startDoc.y;
+      animEnd = endDoc.y - window.innerHeight + 500;
       if (animStart > animEnd) animStart = animEnd;
     }
 
     function updateBank() {
-      if (!isBankVisible()) {
-        clearBankInlineStyles();
-        return;
-      }
       const scrollY = window.scrollY;
-      const scrollX = window.scrollX;
+      const progress = Math.min(
+        Math.max((scrollY - animStart) / (animEnd - animStart), 0),
+        1
+      );
 
-      if (scrollY < animStart) {
-        clearBankInlineStyles();
-        return;
-      }
+      const dx = (endDoc.x - startDoc.x) * progress;
+      const dy = (endDoc.y - startDoc.y) * progress;
 
-      bank.style.transform = 'none';
-
-      if (scrollY >= animEnd) {
-        bank.style.position = 'fixed';
-        bank.style.top = (endTop - scrollY) + 'px';
-        bank.style.left = (endLeft - scrollX) + 'px';
-        bank.style.zIndex = '10';
-        return;
-      }
-
-      const progress = (scrollY - animStart) / (animEnd - animStart);
-      const curY = startTop + (endTop - startTop) * progress;
-      const curX = startLeft + (endLeft - startLeft) * progress;
-
-      bank.style.position = 'fixed';
-      bank.style.top = (curY - scrollY) + 'px';
-      bank.style.left = (curX - scrollX) + 'px';
-      bank.style.zIndex = '10';
+      bank.style.transform = `translateX(-50%) translate(${dx}px, ${dy}px)`;
     }
 
-    calcParams();
+    capturePositions();
     updateBank();
-    window.addEventListener('scroll', updateBank);
-    window.addEventListener('resize', () => {
-      calcParams();
-      updateBank();
-    });
+    window.addEventListener('scroll', updateBank, { passive: true });
+    window.addEventListener('resize', () => { capturePositions(); updateBank(); });
   }
 
   document.querySelectorAll('.faq__question').forEach(btn => {
@@ -180,13 +153,91 @@ document.addEventListener('DOMContentLoaded', () => {
     const b = c?.querySelector(btn);
     const i = c?.querySelector(icon);
     if (b && i) {
+      const iconW = i.offsetWidth;
       b.addEventListener('mouseenter', () => {
-        const distance = b.offsetWidth + i.offsetWidth;
-        i.style.transform = `translateX(${dir * distance}px)`;
+        i.style.opacity = '0';
+        b.style.transform = `translateX(${-dir * iconW}px)`;
       });
       b.addEventListener('mouseleave', () => {
-        i.style.transform = 'translateX(0)';
+        i.style.opacity = '1';
+        b.style.transform = 'translateX(0)';
       });
     }
   });
+
+  const form = document.querySelector('.contact__form');
+  const feedback = document.querySelector('.contact__feedback');
+  const submitBtn = form?.querySelector('.contact__btn');
+
+  function validateField(field) {
+    const error = field.closest('.contact__field, .contact__checkbox')?.querySelector('.contact__field-error');
+    if (!error) return;
+    if (!field.validity.valid || (field.type === 'checkbox' && !field.checked)) {
+      field.classList.add('contact__input--error');
+      error.style.display = 'block';
+    } else {
+      field.classList.remove('contact__input--error');
+      error.style.display = 'none';
+    }
+  }
+
+  function clearAllErrors() {
+    form.querySelectorAll('.contact__input--error').forEach(el => el.classList.remove('contact__input--error'));
+    form.querySelectorAll('.contact__field-error').forEach(el => el.style.display = 'none');
+  }
+
+  form.querySelectorAll('.contact__input, .contact__checkbox-input').forEach(field => {
+    field.addEventListener('blur', () => validateField(field));
+    field.addEventListener('input', () => {
+      if (field.classList.contains('contact__input--error')) validateField(field);
+    });
+    field.addEventListener('change', () => {
+      if (field.type === 'checkbox') validateField(field);
+    });
+  });
+
+  if (form && feedback) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAllErrors();
+
+      form.querySelectorAll('.contact__input, .contact__checkbox-input').forEach(f => validateField(f));
+      if (!form.checkValidity()) {
+        const firstError = form.querySelector('.contact__input--error, .contact__field-error[style*="block"]');
+        firstError?.closest('.contact__field, .contact__checkbox')?.querySelector('.contact__input, .contact__checkbox-input')?.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Отправка...';
+
+      const data = new FormData(form);
+
+      try {
+        const res = await fetch('/wp-admin/admin-ajax.php', {
+          method: 'POST',
+          body: data,
+        });
+        const json = await res.json();
+
+        feedback.style.display = 'block';
+        if (json.success) {
+          feedback.className = 'contact__feedback contact__feedback--success';
+          feedback.textContent = json.data.message;
+          form.reset();
+          clearAllErrors();
+        } else {
+          feedback.className = 'contact__feedback contact__feedback--error';
+          feedback.textContent = json.data?.message || 'Ошибка отправки';
+        }
+      } catch {
+        feedback.style.display = 'block';
+        feedback.className = 'contact__feedback contact__feedback--error';
+        feedback.textContent = 'Ошибка соединения. Попробуйте позже.';
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Оставить заявку';
+    });
+  }
 });

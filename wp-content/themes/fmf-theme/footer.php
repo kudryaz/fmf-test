@@ -1,6 +1,6 @@
 </main>
 
-<footer class="footer">
+<footer id="footer" class="footer">
   <div class="container footer__inner">
     <div class="footer__col footer__col--left">
       <p class="footer__copy">&copy; <?php echo date('Y'); ?>, Оптисалт<br>Все права защищены.</p>
